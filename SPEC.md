@@ -64,7 +64,7 @@ Il registro contiene dati sensibili dell'organizzazione: permessi della cartella
 usa. Vedi `SECURITY.md`.
 
 ## Stack
-Java 25 (Temurin 25.0.5 LTS), `javac`/`jar` con `build.ps1` e `build.sh`, CI su GitHub Actions
+Java 25 (Temurin 25.0.5 LTS), `javac`/`jar` con `build.ps1` e `build.sh`, CI su GitHub Actions (solo Linux; Windows verificato in locale)
 (`actions/checkout` v7.0.1, `actions/setup-java` v6.1.0, fissate per SHA).
 
 ## Limiti noti

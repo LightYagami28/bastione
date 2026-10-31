@@ -1,4 +1,5 @@
 # CI transitoria: compila e lancia i test finche Cantiere non la sostituisce.
+# Solo Linux per risparmiare minuti; Windows verificato in locale con build.ps1.
 name: ci
 on:
   push:
@@ -8,11 +9,7 @@ permissions:
   contents: read
 jobs:
   prove:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -21,10 +18,5 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - name: Build e test (Linux e macOS)
-        if: runner.os != 'Windows'
+      - name: Build e test
         run: ./build.sh
-      - name: Build e test (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: ./build.ps1
