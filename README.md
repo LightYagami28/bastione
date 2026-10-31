@@ -2,38 +2,78 @@
 
 Sistema proprietario di **controllo della conformità** di Light: NIS2 (D.Lgs.
 138/2024, misure ACN), Cyber Resilience Act europeo e metodi NIST (SSDF, CSF).
-Codice tutto nostro, per Windows, Linux e macOS. Prodotto indipendente al servizio
-di tutti i progetti e delle società di Light.
+Codice tutto nostro, per Windows, Linux e macOS, nessuna libreria di terzi.
 
-Stato: progetto. Nessun codice ancora. Il sistema aiuta a organizzare e dimostrare
-la conformità; non sostituisce il parere di un consulente o di un legale.
+> **Avvertenza.** Bastione aiuta a organizzare e dimostrare la conformità. **Non
+> sostituisce il parere di un consulente o di un legale**, né la lettura delle fonti
+> ufficiali. Il catalogo può contenere errori, omissioni o testi superati: ogni voce
+> dichiara se è stata verificata su una fonte ufficiale e quando.
 
-## Cosa fa
-- **Catalogo dei controlli**: misure di base ACN (determinazione 164179 del
-  14/04/2025 e successive), obblighi CRA, pratiche NIST SSDF e funzioni NIST CSF,
-  con le corrispondenze tra loro e aggiornamento quando le norme cambiano.
-- **Prove automatiche**: raccoglie le evidenze da Trama (audit, permessi), Vaglio
-  (revisioni), Cantiere (test, build riproducibili), Sentinella (vulnerabilità,
-  SBOM, segreti) e dai server (backup, aggiornamenti, accessi).
-- **Inventario degli asset**: sistemi, servizi, dati, fornitori, con responsabili.
-- **Registro dei rischi**: valutazione, trattamento, scadenze, riesame periodico.
-- **Incidenti**: apertura, classificazione, cronometri per le notifiche (allerta 24 h,
-  notifica 72 h, rapporto finale), modelli, storico.
-- **Politiche e procedure**: versionate in Trama, con revisione e approvazione.
-- **Continuità operativa**: piani di backup e ripristino, prove periodiche, copia
-  fuori sede.
-- **Formazione e responsabilità** degli organi di gestione (richiesta dalla NIS2).
-- **Cruscotto e rapporti** per verifiche interne e ispezioni ACN.
-- **Valutazione dell'ambito**: aiuta a capire se una società di Light rientra tra i
-  soggetti essenziali o importanti.
+## Stato (versione 0.1.0, primo nucleo)
 
-## Collegamenti
-Legge da Trama, Vaglio, Cantiere e Sentinella tramite API; scrive nel registro
-d'audit; usa la memoria del progetto per decisioni e motivazioni.
+Funzionante e testato:
+
+- **Catalogo dei controlli** in file dati nostri (`src/main/resources/catalogo/controlli.dat`):
+  40 misure di base ACN (Determinazione 164179 del 14/04/2025, Allegato 2, soggetti
+  essenziali), NIS2 art. 20/21/23, D.Lgs. 138/2024 art. 25, CRA art. 14, NIST SSDF e CSF 2.0,
+  con corrispondenze tra norme, URL ufficiale, data di lettura (2026-10-31) e stato
+  `VERIFICATO` / `NON VERIFICATO` per ogni voce.
+- **Registro** di asset, rischi (probabilità × impatto, scadenza di riesame, controlli collegati)
+  e incidenti, con i **cronometri di notifica**: pre-notifica 24 h, notifica 72 h (da quando si
+  ha conoscenza dell'incidente significativo), relazione finale entro un mese dalla notifica.
+- **Rapporto** in testo o HTML (con avvertenza, rischi, incidenti, misure ACN, fonti).
+
+Non ancora fatto (vedi `SPEC.md`, roadmap): prove automatiche da Trama/Vaglio/Cantiere/Sentinella,
+politiche, continuità, formazione, valutazione dell'ambito, cruscotto web, misure per i soggetti
+importanti (Allegato 1) e testo ACN modificato dalla Determinazione 379907/2025.
+
+## Requisiti
+
+JDK 25 (sviluppato con Temurin 25.0.5 LTS). Nessun'altra dipendenza.
+
+## Build e test
+
+```
+./build.ps1        # Windows (PowerShell)
+./build.sh         # Linux e macOS
+./build.ps1 build  # solo compilazione
+```
+
+Produce `out/bastione.jar` e lancia i test (harness nostro, `src/test/java/bastione/Prove.java`).
+
+## Uso
+
+```
+java -jar out/bastione.jar --help
+java -jar out/bastione.jar catalogo verifica
+java -jar out/bastione.jar catalogo mostra ACN-PR.DS-11
+java -jar out/bastione.jar asset aggiungi --nome "Server posta" --tipo server --responsabile Light --criticita alta
+java -jar out/bastione.jar rischio aggiungi --asset A-001 --descrizione "Disco guasto" --probabilita 3 --impatto 4 --controlli ACN-PR.DS-11
+java -jar out/bastione.jar incidente apri --titolo "Accesso anomalo" --conosciuto 2026-10-31T09:00:00Z --significativo si
+java -jar out/bastione.jar incidente stato        # codice d'uscita 3 se una scadenza è superata
+java -jar out/bastione.jar incidente invia I-001 pre
+java -jar out/bastione.jar rapporto --formato html --out rapporto.html
+```
+
+## Configurazione
+
+- `--dir CARTELLA` oppure la variabile d'ambiente `BASTIONE_DIR`: cartella del registro
+  (default `.bastione`). Contiene `asset.dat`, `rischi.dat`, `incidenti.dat` (testo UTF-8).
+
+I dati del registro sono dati dell'organizzazione: non vanno committati in repository pubblici.
+
+## Documentazione
+
+`SPEC.md` (architettura, formati, CLI, sicurezza, limiti, roadmap), `docs/architettura.md`,
+`docs/sviluppo.md`, `SECURITY.md`, `CHANGELOG.md`.
 
 ## Moduli previsti
+
 `bastione-catalogo`, `bastione-prove`, `bastione-asset`, `bastione-rischi`,
 `bastione-incidenti`, `bastione-politiche`, `bastione-continuita`,
-`bastione-rapporti`, `bastione-web`.
+`bastione-rapporti`, `bastione-web`. Nel nucleo 0.1.0 catalogo, asset, rischi, incidenti e
+rapporti sono un unico programma.
 
-Licenza: proprietaria, tutti i diritti riservati a Light.
+## Licenza
+
+Proprietaria, tutti i diritti riservati a Light (Alessandro Maule). Vedi `LICENSE`.
