@@ -1,0 +1,75 @@
+# Catalogo controlli di Bastione. Dati nostri: titoli sintetici scritti da noi, non copiati dalle fonti.
+# Righe @avvertenza e @fonte (id|titolo|url|data lettura|verifica). Controllo: id|fonte|rif|funzione|titolo|corrisponde (id separati da virgola)|verifica
+@avvertenza|Questo catalogo e un aiuto organizzativo. Non sostituisce il parere di un consulente o di un legale ne la lettura delle fonti ufficiali: puo contenere errori, omissioni o testi superati.
+@fonte|acn-164179|Determinazione ACN n. 164179 del 14/04/2025, Allegato 2 (misure di base soggetti essenziali)|https://www.acn.gov.it/portale/documents/d/guest/detacn_nis_specifiche_2025_164179_allegato2|2026-10-31|VERIFICATO: testo dell'allegato letto. ATTENZIONE: modificata dalla Det. ACN 379907 del 19/12/2025 (dal 15/01/2026, come riportato dalle FAQ ACN); il testo modificato NON e stato letto: NON VERIFICATO
+@fonte|acn-faq|ACN, FAQ NIS misure di sicurezza e notifica di incidenti|https://www.acn.gov.it/portale/en/faq/nis/misure-di-sicurezza-e-notifica-di-incidenti|2026-10-31|VERIFICATO (pagina letta)
+@fonte|dlgs-138-2024|D.Lgs. 4 settembre 2024, n. 138, art. 25 (notifica incidenti), Gazzetta Ufficiale 01/10/2024|https://www.gazzettaufficiale.it/atto/serie_generale/caricaArticolo?art.codiceRedazionale=24G00155&art.dataPubblicazioneGazzetta=2024-10-01&art.flagTipoArticolo=0&art.idArticolo=25&art.idGruppo=4&art.idSottoArticolo=1&art.idSottoArticolo1=10&art.progressivo=0&art.versione=1|2026-10-31|VERIFICATO (art. 25 letto); gli altri articoli NON VERIFICATO
+@fonte|nis2|Direttiva (UE) 2022/2555 (NIS2), art. 20, 21, 23|https://eur-lex.europa.eu/eli/dir/2022/2555/oj/eng|2026-10-31|NON VERIFICATO sulla fonte ufficiale: EUR-Lex non leggibile da strumenti automatici il 2026-10-31; art. 21(2) letto su sito non ufficiale (nis-2-directive.com), art. 23(4) tramite estratto di ricerca. Da riscontrare su EUR-Lex
+@fonte|cra|Regolamento (UE) 2024/2847 (Cyber Resilience Act), pagine della Commissione europea|https://digital-strategy.ec.europa.eu/en/policies/cra-reporting|2026-10-31|VERIFICATO su pagine ufficiali della Commissione: in vigore 10/12/2024; segnalazioni dal 11/09/2026; obblighi principali dal 11/12/2027. Articoli e Allegato I NON VERIFICATO sul testo EUR-Lex
+@fonte|nist-ssdf|NIST SP 800-218 SSDF versione 1.1 (febbraio 2022)|https://csrc.nist.gov/pubs/sp/800/218/final|2026-10-31|VERIFICATO titolo, data, DOI 10.6028/NIST.SP.800-218; elenco pratiche NON VERIFICATO
+@fonte|nist-csf|NIST CSWP 29, Cybersecurity Framework 2.0|https://www.nist.gov/cyberframework|2026-10-31|VERIFICATO identificativo CSWP 29 (DOI 10.6028/NIST.CSWP.29); funzioni e categorie NON VERIFICATO sulla pagina
+ACN-GV.OC-4|acn-164179|GV.OC-4|GOVERN|Elenco aggiornato dei sistemi informativi e di rete rilevanti|NIS2-21-2-i|VERIFICATO 2026-10-31
+ACN-GV.RM-03|acn-164179|GV.RM-03|GOVERN|Piano di gestione dei rischi di sicurezza informatica documentato e aggiornato|NIS2-21-2-a|VERIFICATO 2026-10-31
+ACN-GV.RR-02|acn-164179|GV.RR-02|GOVERN|Organizzazione per la sicurezza informatica: ruoli, responsabilita, punto di contatto e sostituto|NIS2-20|VERIFICATO 2026-10-31
+ACN-GV.RR-04|acn-164179|GV.RR-04|GOVERN|Sicurezza informatica nelle pratiche del personale e degli amministratori di sistema|NIS2-21-2-i|VERIFICATO 2026-10-31
+ACN-GV.PO-01|acn-164179|GV.PO-01|GOVERN|Politica di gestione del rischio di sicurezza informatica stabilita e approvata|NIS2-21-2-a|VERIFICATO 2026-10-31
+ACN-GV.PO-02|acn-164179|GV.PO-02|GOVERN|Politica di sicurezza riesaminata e aggiornata|NIS2-21-2-f|VERIFICATO 2026-10-31
+ACN-GV.SC-01|acn-164179|GV.SC-01|GOVERN|Programma e strategia di gestione del rischio della catena di approvvigionamento|NIS2-21-2-d|VERIFICATO 2026-10-31
+ACN-GV.SC-02|acn-164179|GV.SC-02|GOVERN|Ruoli e responsabilita di sicurezza per fornitori, clienti e partner|NIS2-21-2-d|VERIFICATO 2026-10-31
+ACN-GV.SC-05|acn-164179|GV.SC-05|GOVERN|Requisiti di sicurezza verso i fornitori nei contratti|NIS2-21-2-d|VERIFICATO 2026-10-31
+ACN-GV.SC-07|acn-164179|GV.SC-07|GOVERN|Rischi posti da fornitori e terze parti valutati e monitorati|NIS2-21-2-d|VERIFICATO 2026-10-31
+ACN-ID.AM-01|acn-164179|ID.AM-01|IDENTIFY|Inventario dell'hardware gestito|NIS2-21-2-i|VERIFICATO 2026-10-31
+ACN-ID.AM-02|acn-164179|ID.AM-02|IDENTIFY|Inventario di software, servizi e sistemi gestiti|NIS2-21-2-i|VERIFICATO 2026-10-31
+ACN-ID.AM-03|acn-164179|ID.AM-03|IDENTIFY|Rappresentazione di comunicazioni di rete e flussi di dati|NIS2-21-2-i|VERIFICATO 2026-10-31
+ACN-ID.AM-04|acn-164179|ID.AM-04|IDENTIFY|Inventario dei servizi erogati dai fornitori|NIS2-21-2-d|VERIFICATO 2026-10-31
+ACN-ID.RA-05|acn-164179|ID.RA-05|IDENTIFY|Minacce, vulnerabilita, probabilita e impatti usati per comprendere il rischio|NIS2-21-2-a|VERIFICATO 2026-10-31
+ACN-ID.RA-06|acn-164179|ID.RA-06|IDENTIFY|Risposte al rischio scelte, pianificate e monitorate (piano di trattamento)|NIS2-21-2-a|VERIFICATO 2026-10-31
+ACN-ID.RA-08|acn-164179|ID.RA-08|IDENTIFY|Processi per ricevere e gestire le divulgazioni di vulnerabilita|CRA-ALL1-2,NIS2-21-2-e|VERIFICATO 2026-10-31
+ACN-ID.IM-01|acn-164179|ID.IM-01|IDENTIFY|Miglioramenti individuati dalle valutazioni|NIS2-21-2-f|VERIFICATO 2026-10-31
+ACN-ID.IM-04|acn-164179|ID.IM-04|IDENTIFY|Piani di risposta agli incidenti e altri piani di sicurezza aggiornati|NIS2-21-2-b|VERIFICATO 2026-10-31
+ACN-PR.AA-01|acn-164179|PR.AA-01|PROTECT|Identita e credenziali di utenti, servizi e hardware gestite|NIS2-21-2-i|VERIFICATO 2026-10-31
+ACN-PR.AA-03|acn-164179|PR.AA-03|PROTECT|Utenti, servizi e hardware autenticati|NIS2-21-2-j|VERIFICATO 2026-10-31
+ACN-PR.AA-05|acn-164179|PR.AA-05|PROTECT|Permessi e autorizzazioni definiti in una politica e applicati|NIS2-21-2-i|VERIFICATO 2026-10-31
+ACN-PR.AA-06|acn-164179|PR.AA-06|PROTECT|Accesso fisico agli asset gestito e monitorato|NIS2-21-2-i|VERIFICATO 2026-10-31
+ACN-PR.AT-01|acn-164179|PR.AT-01|PROTECT|Personale sensibilizzato e formato|NIS2-21-2-g|VERIFICATO 2026-10-31
+ACN-PR.DS-01|acn-164179|PR.DS-01|PROTECT|Protezione dei dati a riposo|NIS2-21-2-h|VERIFICATO 2026-10-31
+ACN-PR.DS-02|acn-164179|PR.DS-02|PROTECT|Protezione dei dati in transito|NIS2-21-2-h|VERIFICATO 2026-10-31
+ACN-PR.DS-11|acn-164179|PR.DS-11|PROTECT|Backup dei dati creati, protetti, mantenuti e verificati|NIS2-21-2-c|VERIFICATO 2026-10-31
+ACN-PR.PS-01|acn-164179|PR.PS-01|PROTECT|Gestione della configurazione|NIS2-21-2-e|VERIFICATO 2026-10-31
+ACN-PR.PS-02|acn-164179|PR.PS-02|PROTECT|Software mantenuto, sostituito e rimosso in base al rischio|NIS2-21-2-e|VERIFICATO 2026-10-31
+ACN-PR.PS-03|acn-164179|PR.PS-03|PROTECT|Hardware mantenuto, sostituito e rimosso in base al rischio|NIS2-21-2-e|VERIFICATO 2026-10-31
+ACN-PR.PS-04|acn-164179|PR.PS-04|PROTECT|Registri di log generati e disponibili per il monitoraggio|NIS2-21-2-b|VERIFICATO 2026-10-31
+ACN-PR.PS-06|acn-164179|PR.PS-06|PROTECT|Pratiche di sviluppo sicuro del software|NIS2-21-2-e,NIST-SSDF-PW|VERIFICATO 2026-10-31
+ACN-PR.IR-01|acn-164179|PR.IR-01|PROTECT|Reti e ambienti protetti da accessi logici non autorizzati|NIS2-21-2-e|VERIFICATO 2026-10-31
+ACN-PR.IR-03|acn-164179|PR.IR-03|PROTECT|Meccanismi di resilienza in situazioni normali e avverse|NIS2-21-2-c|VERIFICATO 2026-10-31
+ACN-DE.CM-01|acn-164179|DE.CM-01|DETECT|Monitoraggio di reti e servizi di rete|NIS2-21-2-b|VERIFICATO 2026-10-31
+ACN-DE.CM-09|acn-164179|DE.CM-09|DETECT|Monitoraggio di hardware, software, ambienti di esecuzione e dati|NIS2-21-2-b|VERIFICATO 2026-10-31
+ACN-RS.MA-01|acn-164179|RS.MA-01|RESPOND|Piano di risposta agli incidenti eseguito con le terze parti|NIS2-21-2-b|VERIFICATO 2026-10-31
+ACN-RS.CO-02|acn-164179|RS.CO-02|RESPOND|Stakeholder interni ed esterni informati degli incidenti|NIS2-23|VERIFICATO 2026-10-31
+ACN-RC.RP-01|acn-164179|RC.RP-01|RECOVER|Parte di ripristino del piano di risposta eseguita|NIS2-21-2-c|VERIFICATO 2026-10-31
+ACN-RC.CO-03|acn-164179|RC.CO-03|RECOVER|Attivita e progressi del ripristino comunicati|NIS2-21-2-c|VERIFICATO 2026-10-31
+NIS2-21-2-a|nis2|art. 21(2)(a)|GOVERN|Politiche di analisi dei rischi e di sicurezza dei sistemi informativi||NON VERIFICATO (fonte non ufficiale)
+NIS2-21-2-b|nis2|art. 21(2)(b)|GOVERN|Gestione degli incidenti||NON VERIFICATO (fonte non ufficiale)
+NIS2-21-2-c|nis2|art. 21(2)(c)|GOVERN|Continuita operativa: backup, ripristino di emergenza, gestione delle crisi||NON VERIFICATO (fonte non ufficiale)
+NIS2-21-2-d|nis2|art. 21(2)(d)|GOVERN|Sicurezza della catena di approvvigionamento||NON VERIFICATO (fonte non ufficiale)
+NIS2-21-2-e|nis2|art. 21(2)(e)|GOVERN|Sicurezza nell'acquisizione, sviluppo e manutenzione di sistemi||NON VERIFICATO (fonte non ufficiale)
+NIS2-21-2-f|nis2|art. 21(2)(f)|GOVERN|Politiche e procedure per valutare l'efficacia delle misure||NON VERIFICATO (fonte non ufficiale)
+NIS2-21-2-g|nis2|art. 21(2)(g)|GOVERN|Igiene informatica di base e formazione||NON VERIFICATO (fonte non ufficiale)
+NIS2-21-2-h|nis2|art. 21(2)(h)|GOVERN|Politiche sull'uso della crittografia||NON VERIFICATO (fonte non ufficiale)
+NIS2-21-2-i|nis2|art. 21(2)(i)|GOVERN|Sicurezza delle risorse umane, controllo degli accessi, gestione degli asset||NON VERIFICATO (fonte non ufficiale)
+NIS2-21-2-j|nis2|art. 21(2)(j)|GOVERN|Autenticazione a piu fattori o continua||NON VERIFICATO (fonte non ufficiale)
+NIS2-20|nis2|art. 20|GOVERN|Organi di gestione: approvano le misure, ne rispondono e seguono formazione||NON VERIFICATO
+NIS2-23|nis2|art. 23|RESPOND|Segnalazione incidenti: allerta 24 h, notifica 72 h, relazione finale entro un mese||NON VERIFICATO (recepita in Italia da D.Lgs. 138/2024 art. 25, VERIFICATO)
+IT-138-25|dlgs-138-2024|art. 25 c.5|RESPOND|Pre-notifica entro 24 h e notifica entro 72 h da quando si ha conoscenza dell'incidente significativo; relazione finale entro un mese dalla notifica|NIS2-23|VERIFICATO 2026-10-31
+CRA-14|cra|art. 14|RESPOND|Fabbricante: allerta precoce 24 h, notifica 72 h, relazione finale (14 giorni dopo la correzione per vulnerabilita sfruttate; un mese dalla notifica per incidenti gravi), dal 11/09/2026||VERIFICATO 2026-10-31 (pagina Commissione)
+CRA-ALL1-2|cra|Allegato I, parte II|IDENTIFY|Gestione delle vulnerabilita dei prodotti con elementi digitali||NON VERIFICATO
+NIST-SSDF-PO|nist-ssdf|PO|GOVERN|SSDF: preparare l'organizzazione||NON VERIFICATO
+NIST-SSDF-PS|nist-ssdf|PS|PROTECT|SSDF: proteggere il software||NON VERIFICATO
+NIST-SSDF-PW|nist-ssdf|PW|PROTECT|SSDF: produrre software ben protetto||NON VERIFICATO
+NIST-SSDF-RV|nist-ssdf|RV|RESPOND|SSDF: rispondere alle vulnerabilita||NON VERIFICATO
+NIST-CSF-GO|nist-csf|GOVERN|GOVERN|CSF 2.0: funzione Govern||NON VERIFICATO
+NIST-CSF-ID|nist-csf|IDENTIFY|IDENTIFY|CSF 2.0: funzione Identify||NON VERIFICATO
+NIST-CSF-PR|nist-csf|PROTECT|PROTECT|CSF 2.0: funzione Protect||NON VERIFICATO
+NIST-CSF-DE|nist-csf|DETECT|DETECT|CSF 2.0: funzione Detect||NON VERIFICATO
+NIST-CSF-RE|nist-csf|RESPOND|RESPOND|CSF 2.0: funzione Respond||NON VERIFICATO
+NIST-CSF-RE|nist-csf|RECOVER|RECOVER|CSF 2.0: funzione Recover||NON VERIFICATO
