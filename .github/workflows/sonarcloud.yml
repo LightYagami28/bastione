@@ -1,0 +1,40 @@
+name: SonarQube Cloud
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze default branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Build, test, and collect coverage
+        run: |
+          mkdir -p out/classes out/test out/reports
+          curl --fail --location --retry 3 --output out/jacoco.zip \
+            https://repo1.maven.org/maven2/org/jacoco/jacoco/0.8.13/jacoco-0.8.13.zip
+          unzip -q out/jacoco.zip -d out/jacoco
+          javac --release 25 -Xlint:all -Werror -d out/classes $(find src/main/java -name '*.java')
+          cp -R src/main/resources/. out/classes/
+          javac --release 25 -Xlint:all -Werror -cp out/classes -d out/test $(find src/test/java -name '*.java')
+          java -javaagent:out/jacoco/lib/jacocoagent.jar=destfile=out/jacoco.exec \
+            -cp out/classes:out/test bastione.Prove
+          java -jar out/jacoco/lib/jacococli.jar report out/jacoco.exec \
+            --classfiles out/classes \
+            --sourcefiles src/main/java \
+            --xml out/reports/jacoco.xml
+      - name: SonarQube Cloud scan
+        uses: SonarSource/sonarqube-scan-action@v5.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
