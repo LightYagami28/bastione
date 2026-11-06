@@ -35,6 +35,6 @@ jobs:
             --sourcefiles src/main/java \
             --xml out/reports/jacoco.xml
       - name: SonarQube Cloud scan
-        uses: SonarSource/sonarqube-scan-action@v5.0.0
+        uses: SonarSource/sonarqube-scan-action@v6.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
