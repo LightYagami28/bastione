@@ -26,9 +26,11 @@ final class Catalogo {
 
     private Catalogo(String avvertenza) { this.avvertenza = avvertenza; }
 
-    static Catalogo carica() throws IOException {
-        try (InputStream in = Catalogo.class.getResourceAsStream("/catalogo/controlli.dat")) {
-            if (in == null) throw new IOException("catalogo/controlli.dat non trovato nel programma");
+    static Catalogo carica() throws IOException { return carica("/catalogo/controlli.dat"); }
+
+    static Catalogo carica(String risorsa) throws IOException {
+        try (InputStream in = Catalogo.class.getResourceAsStream(risorsa)) {
+            if (in == null) throw new IOException(risorsa + " non trovato nel programma");
             return analizza(new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().toList());
         }
     }

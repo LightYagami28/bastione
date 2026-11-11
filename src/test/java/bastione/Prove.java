@@ -32,6 +32,20 @@ public final class Prove {
         throw new AssertionError("eccezione attesa: " + contiene);
     }
 
+    interface Io { void esegui() throws Exception; }
+
+    static void io(Io r) { try { r.esegui(); } catch (RuntimeException e) { throw e; } catch (Exception e) { throw new RuntimeException(e); } }
+
+    interface IoVal { Object esegui() throws Exception; }
+
+    static void lancia2(IoVal r, String contiene) {
+        try { r.esegui(); } catch (java.io.IOException e) {
+            verifica(e.getMessage().contains(contiene), "messaggio <" + e.getMessage() + ">");
+            return;
+        } catch (Exception e) { throw new RuntimeException(e); }
+        throw new AssertionError("IOException attesa: " + contiene);
+    }
+
     record Esito(int codice, String out, String err) {}
 
     static Esito cli(Path dir, Instant ora, String... a) {
@@ -187,6 +201,126 @@ public final class Prove {
             var t0 = Instant.parse("2026-10-31T10:00:00Z");
             cli(d, t0, "incidente", "apri", "--titolo", "Falso allarme", "--significativo", "no");
             uguali(0, cli(d, t0.plusSeconds(10 * 86400), "incidente", "stato").codice(), "nessuna scadenza");
+        });
+        PROVE.put("catalogo: risorsa mancante, righe non valide, integrita", () -> {
+            try {
+                lancia2(() -> Catalogo.carica("/non/esiste.dat"), "non trovato");
+                lancia(() -> Catalogo.analizza(List.of("X|a|b")), "riga di catalogo non valida");
+                var c = Catalogo.analizza(List.of("@avvertenza|manca", "@fonte|f1|T|http://x|ieri|",
+                        "X1|f1|r|F|t||"));
+                var p = c.verifica();
+                verifica(p.stream().anyMatch(s -> s.contains("avvertenza mancante")), "avvertenza");
+                verifica(p.stream().anyMatch(s -> s.contains("URL non https")), "url");
+                verifica(p.stream().anyMatch(s -> s.contains("data non valida")), "data");
+                verifica(p.stream().anyMatch(s -> s.contains("verifica mancante") && s.startsWith("fonte")), "fonte senza verifica");
+                verifica(p.stream().anyMatch(s -> s.startsWith("X1") && s.contains("verifica mancante")), "controllo senza verifica");
+                var out = new ByteArrayOutputStream();
+                uguali(1, Main.verificaCatalogo(c, new PrintStream(out, true, StandardCharsets.UTF_8)), "codice con problemi");
+                verifica(out.toString(StandardCharsets.UTF_8).contains("problemi."), "conteggio problemi");
+            } catch (Exception e) { throw new RuntimeException(e); }
+        });
+        PROVE.put("dati: righe vuote e commenti ignorati, cartella di default", () -> {
+            try {
+                uguali(1, Dati.leggiRighe(List.of("", "  ", "# c", "a|b")).size(), "solo la riga dati");
+                uguali(".bastione", Main.cartellaDefault(null), "default");
+                uguali("/x", Main.cartellaDefault("/x"), "da ambiente");
+                uguali(0, Dati.leggi(tmp().resolve("manca.dat")).size(), "file assente");
+            } catch (Exception e) { throw new RuntimeException(e); }
+        });
+        PROVE.put("cronometri: invio senza limite e residuo", () -> {
+            var ora = Instant.parse("2026-10-31T12:00:00Z");
+            var s = Cronometri.calcola(inc("2026-10-31T10:00:00Z", null, null, "2026-10-31T11:00:00Z"), ora);
+            uguali(Cronometri.Stato.INVIATO_IN_TEMPO, s.get(2).stato(), "finale senza notifica e senza limite");
+            uguali("-", Cronometri.residuo(s.get(2), ora), "inviato: nessun residuo");
+            uguali("-", Cronometri.residuo(new Cronometri.Scadenza("x", null, null, Cronometri.Stato.DA_CALCOLARE), ora), "senza limite");
+        });
+        PROVE.put("registro: validazioni di asset, rischi, stato e incidenti", () -> {
+            try {
+                var reg = new Registro(tmp(), Catalogo.carica());
+                lancia(() -> io(() -> reg.aggiungiAsset(" ", "t", "r", "alta")), "obbligatori");
+                lancia(() -> io(() -> reg.aggiungiAsset("n", " ", "r", "alta")), "obbligatori");
+                lancia(() -> io(() -> reg.aggiungiAsset("n", "t", " ", "alta")), "obbligatori");
+                reg.aggiungiAsset("n", "t", "r", "bassa");
+                lancia(() -> io(() -> reg.aggiungiRischio("A-001", " ", 1, 1, null, List.of())), "descrizione obbligatoria");
+                lancia(() -> io(() -> reg.aggiungiRischio("A-001", "x", 0, 1, null, List.of())), "da 1 a 5");
+                lancia(() -> io(() -> reg.aggiungiRischio("A-001", "x", 1, 0, null, List.of())), "da 1 a 5");
+                lancia(() -> io(() -> reg.aggiungiRischio("A-001", "x", 1, 6, null, List.of())), "da 1 a 5");
+                reg.aggiungiRischio("A-001", "uno", 1, 1, java.time.LocalDate.parse("2026-01-01"), List.of());
+                reg.aggiungiRischio("A-001", "due", 2, 2, null, List.of("CRA-14"));
+                reg.impostaStatoRischio("R-002", "accettato");
+                uguali("aperto", reg.rischi().get(0).stato(), "primo invariato");
+                uguali("accettato", reg.rischi().get(1).stato(), "secondo cambiato");
+                lancia(() -> io(() -> reg.impostaStatoRischio("R-001", "boh")), "aperto");
+                lancia(() -> io(() -> reg.impostaStatoRischio("R-999", "chiuso")), "rischio sconosciuto");
+                lancia(() -> io(() -> reg.apriIncidente(" ", Instant.now(), "si")), "titolo obbligatorio");
+                lancia(() -> io(() -> reg.apriIncidente("t", Instant.now(), "forse")), "significativo");
+                var t0 = Instant.parse("2026-10-31T10:00:00Z");
+                reg.apriIncidente("a", t0, "si");
+                reg.apriIncidente("b", t0, "si");
+                lancia(() -> io(() -> reg.registraInvio("I-002", "boh", t0)), "fase:");
+                reg.registraInvio("I-002", "notifica", t0);
+                lancia(() -> io(() -> reg.registraInvio("I-002", "notifica", t0)), "notifica gia registrata");
+                reg.registraInvio("I-002", "finale", t0);
+                lancia(() -> io(() -> reg.registraInvio("I-002", "finale", t0)), "finale gia registrata");
+                lancia(() -> io(() -> reg.registraInvio("I-999", "pre", t0)), "incidente sconosciuto");
+                lancia(() -> Registro.leggiIstante("ieri"), "data e ora non valide");
+                uguali(Instant.parse("2026-10-31T09:00:00Z"), Registro.leggiIstante("2026-10-31T10:00:00+01:00"), "fuso");
+            } catch (Exception e) { throw new RuntimeException(e); }
+        });
+        PROVE.put("cli: opzioni, errori e comandi di elenco", () -> {
+            var d = tmp();
+            var t0 = Instant.parse("2026-10-31T10:00:00Z");
+            uguali(0, cli(d, t0, "-h").codice(), "-h");
+            uguali(0, cli(d, t0).codice(), "nessun comando");
+            uguali(1, cli(d, t0, "asset", "aggiungi", "--nome").codice(), "manca il valore");
+            uguali(0, cli(d, t0, "asset", "elenco").codice(), "elenco vuoto");
+            cli(d, t0, "asset", "aggiungi", "--nome", "S", "--tipo", "t", "--responsabile", "L", "--criticita", "alta");
+            verifica(cli(d, t0, "asset", "elenco").out().contains("A-001\tS\tt\tL\talta"), "elenco asset");
+            uguali(1, cli(d, t0, "rischio", "aggiungi", "--asset", "A-001", "--descrizione", "d", "--probabilita", "x", "--impatto", "1").codice(), "intero");
+            uguali(1, cli(d, t0, "rischio", "aggiungi", "--asset", "A-001", "--descrizione", "d", "--probabilita", "1", "--impatto", "1", "--scadenza", "ieri").codice(), "data");
+            uguali(0, cli(d, t0, "rischio", "aggiungi", "--asset", "A-001", "--descrizione", "d", "--probabilita", "1", "--impatto", "1").codice(), "senza scadenza e controlli");
+            uguali(0, cli(d, t0, "rischio", "aggiungi", "--asset", "A-001", "--descrizione", "e", "--probabilita", "1", "--impatto", "1", "--scadenza", "2027-01-01").codice(), "con scadenza");
+            verifica(cli(d, t0, "rischio", "elenco").out().contains("2027-01-01"), "elenco rischi");
+            uguali(0, cli(d, t0, "rischio", "stato", "R-001", "chiuso").codice(), "stato");
+            uguali(1, cli(d, t0, "rischio", "stato", "R-001").codice(), "manca lo stato");
+            uguali(1, cli(d, t0, "catalogo", "mostra").codice(), "manca ID");
+            uguali(1, cli(d, t0, "catalogo", "mostra", "NOPE").codice(), "controllo sconosciuto");
+            uguali(0, cli(d, t0, "catalogo", "elenco").codice(), "elenco completo");
+            uguali(0, cli(d, t0, "incidente", "apri", "--titolo", "x").codice(), "apri con valori di default");
+            uguali(0, cli(d, t0, "incidente", "apri", "--titolo", "y", "--significativo", "no").codice(), "apri non significativo");
+            uguali(0, cli(d, t0, "incidente", "invia", "I-001", "pre").codice(), "invia senza --quando");
+            uguali(1, cli(d, t0, "incidente", "invia", "I-001").codice(), "manca la fase");
+            var st = cli(d, t0, "incidente", "stato", "I-002");
+            verifica(st.out().contains("non significativo") && !st.out().contains("I-001"), "filtro per ID");
+            uguali(0, cli(d, t0, "incidente", "stato").codice(), "tutti, anche non significativi");
+            var r = cli(d, t0, "rapporto");
+            verifica(r.out().contains("non significativo: nessuna notifica") && r.out().contains("da valutare"), "rapporto con incidenti vari");
+            uguali(0, cli(d, t0, "rapporto", "--out", d.resolve("r.txt").toString()).codice(), "rapporto su file");
+            var vuoto = cli(tmp(), t0, "rapporto");
+            verifica(vuoto.out().contains("(nessun dato)"), "sezioni vuote");
+        });
+        PROVE.put("rapporto: rischi alti e scaduti, chiusi, incidenti scaduti", () -> {
+            var d = tmp();
+            var t0 = Instant.parse("2026-10-31T10:00:00Z");
+            cli(d, t0, "asset", "aggiungi", "--nome", "S", "--tipo", "t", "--responsabile", "L");
+            String[] base = {"rischio", "aggiungi", "--asset", "A-001", "--probabilita", "4", "--impatto", "4"};
+            for (String[] extra : new String[][]{{"--descrizione", "alto aperto scaduto", "--scadenza", "2026-01-01"},
+                    {"--descrizione", "alto chiuso scaduto", "--scadenza", "2026-01-01"},
+                    {"--descrizione", "alto futuro", "--scadenza", "2027-01-01"}}) {
+                var a = new ArrayList<>(List.of(base));
+                a.addAll(List.of(extra));
+                uguali(0, cli(d, t0, a.toArray(String[]::new)).codice(), "rischio");
+            }
+            cli(d, t0, "rischio", "stato", "R-002", "chiuso");
+            cli(d, t0, "incidente", "apri", "--titolo", "vero", "--conosciuto", "2026-10-01T00:00:00Z", "--significativo", "si");
+            cli(d, t0, "incidente", "apri", "--titolo", "falso", "--significativo", "no");
+            var r = cli(d, t0, "rapporto");
+            verifica(r.out().contains("alti non chiusi: 2") && r.out().contains("2026-01-01 SCADUTO") && r.out().contains("Valore: 2"), "riepilogo");
+            verifica(r.out().contains("Riesame: 2026-01-01; Controlli"), "scadenza chiusa senza SCADUTO");
+        });
+        PROVE.put("cli: errore di scrittura del rapporto", () -> {
+            var d = tmp();
+            uguali(1, cli(d, Instant.now(), "rapporto", "--out", d.resolve("no/esiste/r.txt").toString()).codice(), "IOException -> 1");
         });
     }
 
