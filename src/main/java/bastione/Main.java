@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Map;
 
 public final class Main {
+    private Main() {}
+
     static final String AIUTO = """
             Bastione - controllo della conformita (NIS2, ACN, CRA, NIST). Nucleo 0.1.0.
             Aiuto organizzativo: non sostituisce il parere di un consulente o di un legale.
@@ -70,7 +72,7 @@ public final class Main {
         }
         if (pos.isEmpty()) { out.print(AIUTO); return 0; }
         var cat = Catalogo.carica();
-        String d = opt.getOrDefault("dir", System.getenv("BASTIONE_DIR") == null ? ".bastione" : System.getenv("BASTIONE_DIR"));
+        String d = opt.getOrDefault("dir", cartellaDefault(System.getenv("BASTIONE_DIR")));
         var reg = new Registro(Path.of(d), cat);
         Instant ora = clock.instant();
         String sotto = pos.size() > 1 ? pos.get(1) : "";
@@ -96,10 +98,7 @@ public final class Main {
                     out.println(f.id() + "\n  " + f.titolo() + "\n  " + f.url() + "\n  letta il " + f.data() + "\n  " + f.verifica());
             }
             case "catalogo verifica" -> {
-                var p = cat.verifica();
-                p.forEach(out::println);
-                out.println(p.isEmpty() ? "Catalogo coerente: " + cat.controlli.size() + " controlli, " + cat.fonti.size() + " fonti." : p.size() + " problemi.");
-                return p.isEmpty() ? 0 : 1;
+                return verificaCatalogo(cat, out);
             }
             case "asset aggiungi" -> out.println("Creato " + reg.aggiungiAsset(req(opt, "nome"), req(opt, "tipo"),
                     req(opt, "responsabile"), opt.getOrDefault("criticita", "media")).id());
@@ -157,6 +156,15 @@ public final class Main {
             default -> throw new IllegalArgumentException("comando sconosciuto: " + String.join(" ", pos) + " (usa --help)");
         }
         return 0;
+    }
+
+    static String cartellaDefault(String env) { return env == null ? ".bastione" : env; }
+
+    static int verificaCatalogo(Catalogo cat, PrintStream out) {
+        var p = cat.verifica();
+        p.forEach(out::println);
+        out.println(p.isEmpty() ? "Catalogo coerente: " + cat.controlli.size() + " controlli, " + cat.fonti.size() + " fonti." : p.size() + " problemi.");
+        return p.isEmpty() ? 0 : 1;
     }
 
     private static String arg(List<String> pos, int k, String nome) {
