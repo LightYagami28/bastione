@@ -23,9 +23,13 @@ final class Dati {
         return r;
     }
 
-    static List<String[]> leggi(Path f) throws IOException {
+    /** Legge un file dati del registro; ogni riga deve avere esattamente {@code campi} campi. */
+    static List<String[]> leggi(Path f, int campi) throws IOException {
         if (!Files.exists(f)) return new ArrayList<>();
-        return leggiRighe(Files.readAllLines(f, StandardCharsets.UTF_8));
+        var r = leggiRighe(Files.readAllLines(f, StandardCharsets.UTF_8));
+        for (String[] c : r)
+            if (c.length != campi) throw new IOException(f.getFileName() + ": riga " + c[0] + " con " + c.length + " campi invece di " + campi);
+        return r;
     }
 
     /** Un campo non puo contenere '|' ne a capo: li sostituiamo (formato semplice, nessun escape). */
@@ -42,7 +46,15 @@ final class Dati {
         }
         Files.createDirectories(f.toAbsolutePath().getParent());
         Path tmp = Files.createTempFile(f.toAbsolutePath().getParent(), "bst", ".tmp");
-        Files.writeString(tmp, sb.toString(), StandardCharsets.UTF_8);
+        try {
+            Files.writeString(tmp, sb.toString(), StandardCharsets.UTF_8);
+            sposta(tmp, f);
+        } finally {
+            Files.deleteIfExists(tmp); // dopo una rinomina riuscita non c'e piu; dopo un errore non resta in giro
+        }
+    }
+
+    private static void sposta(Path tmp, Path f) throws IOException {
         try {
             Files.move(tmp, f, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
         } catch (AtomicMoveNotSupportedException e) {
