@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -37,7 +38,7 @@ final class Registro {
     // ---- asset
     List<Asset> asset() throws IOException {
         var r = new ArrayList<Asset>();
-        for (String[] c : Dati.leggi(dir.resolve("asset.dat"))) r.add(new Asset(c[0], c[1], c[2], c[3], c[4]));
+        for (String[] c : Dati.leggi(dir.resolve("asset.dat"), 5)) r.add(new Asset(c[0], c[1], c[2], c[3], c[4]));
         return r;
     }
 
@@ -54,7 +55,7 @@ final class Registro {
     // ---- rischi
     List<Rischio> rischi() throws IOException {
         var r = new ArrayList<Rischio>();
-        for (String[] c : Dati.leggi(dir.resolve("rischi.dat")))
+        for (String[] c : Dati.leggi(dir.resolve("rischi.dat"), 8))
             r.add(new Rischio(c[0], c[1], c[2], Integer.parseInt(c[3]), Integer.parseInt(c[4]), c[5],
                     c[6].equals("-") ? null : LocalDate.parse(c[6]),
                     c[7].isBlank() ? List.of() : List.of(c[7].split(","))));
@@ -95,7 +96,7 @@ final class Registro {
     // ---- incidenti
     List<Incidente> incidenti() throws IOException {
         var r = new ArrayList<Incidente>();
-        for (String[] c : Dati.leggi(dir.resolve("incidenti.dat")))
+        for (String[] c : Dati.leggi(dir.resolve("incidenti.dat"), 7))
             r.add(new Incidente(c[0], c[1], Instant.parse(c[2]), c[3], istante(c[4]), istante(c[5]), istante(c[6])));
         return r;
     }
@@ -156,8 +157,8 @@ final class Registro {
     static Instant leggiIstante(String s) {
         try {
             return OffsetDateTime.parse(s).toInstant();
-        } catch (Exception e) {
-            throw new IllegalArgumentException("data e ora non valide (serve formato ISO con fuso, es. 2026-10-31T10:00:00Z): " + s);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("data e ora non valide (serve formato ISO con fuso, es. 2026-10-31T10:00:00Z): " + s, e);
         }
     }
 }
