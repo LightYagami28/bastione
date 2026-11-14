@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -132,8 +133,9 @@ public final class Main {
             }
             case "incidente stato" -> {
                 boolean scaduto = false;
-                for (var i : reg.incidenti()) {
-                    if (pos.size() > 2 && !i.id().equals(pos.get(2))) continue;
+                var scelti = reg.incidenti().stream().filter(i -> pos.size() <= 2 || i.id().equals(pos.get(2))).toList();
+                if (pos.size() > 2 && scelti.isEmpty()) throw new IllegalArgumentException("incidente sconosciuto: " + pos.get(2));
+                for (var i : scelti) {
                     out.println(i.id() + " " + i.titolo() + " (conosciuto " + i.conosciuto() + ", significativo: " + i.significativo() + ")");
                     if (i.significativo().equals("no")) { out.println("  non significativo: nessuna notifica"); continue; }
                     for (var s : Cronometri.calcola(i, ora)) {
@@ -179,10 +181,10 @@ public final class Main {
     }
 
     private static int intero(Map<String, String> opt, String k) {
-        try { return Integer.parseInt(req(opt, k)); } catch (NumberFormatException e) { throw new IllegalArgumentException("--" + k + " deve essere un intero"); }
+        try { return Integer.parseInt(req(opt, k)); } catch (NumberFormatException e) { throw new IllegalArgumentException("--" + k + " deve essere un intero", e); }
     }
 
     private static LocalDate data(String s) {
-        try { return LocalDate.parse(s); } catch (Exception e) { throw new IllegalArgumentException("data non valida (AAAA-MM-GG): " + s); }
+        try { return LocalDate.parse(s); } catch (DateTimeParseException e) { throw new IllegalArgumentException("data non valida (AAAA-MM-GG): " + s, e); }
     }
 }
