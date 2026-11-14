@@ -12,5 +12,6 @@ jar --create --file out/bastione.jar --manifest out/manifest.txt -C out/classes 
 echo "Creato out/bastione.jar"
 if [ "${1:-test}" != "build" ]; then
   javac --release 25 -Xlint:all -Werror -cp out/classes -d out/test $(find src/test/java -name '*.java')
-  java -cp out/classes:out/test bastione.Prove
+  case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) sep=';' ;; *) sep=':' ;; esac
+  java -cp "out/classes${sep}out/test" bastione.Prove
 fi

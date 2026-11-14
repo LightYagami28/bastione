@@ -5,10 +5,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /** Catalogo dei controlli, letto dal file dati incluso nel programma (catalogo/controlli.dat). */
@@ -41,10 +43,13 @@ final class Catalogo {
         var ctl = new ArrayList<Controllo>();
         for (String[] c : Dati.leggiRighe(righe)) {
             switch (c[0]) {
-                case "@avvertenza" -> avv = c[1];
-                case "@fonte" -> fonti.add(new Fonte(c[1], c[2], c[3], c[4], c[5]));
+                case "@avvertenza" -> avv = campi(c, 2)[1];
+                case "@fonte" -> {
+                    campi(c, 6);
+                    fonti.add(new Fonte(c[1], c[2], c[3], c[4], c[5]));
+                }
                 default -> {
-                    if (c.length != 7) throw new IllegalArgumentException("riga di catalogo non valida: " + c[0]);
+                    campi(c, 7);
                     ctl.add(new Controllo(c[0], c[1], c[2], c[3], c[4],
                             c[5].isBlank() ? List.of() : Arrays.asList(c[5].split(",")), c[6]));
                 }
@@ -56,13 +61,18 @@ final class Catalogo {
         return cat;
     }
 
+    private static String[] campi(String[] c, int n) {
+        if (c.length != n) throw new IllegalArgumentException("riga di catalogo non valida: " + c[0]);
+        return c;
+    }
+
     /** Controlli di integrita del catalogo: elenco dei problemi (vuoto = ok). */
     List<String> verifica() {
         var p = new ArrayList<String>();
-        if (!avvertenza.toLowerCase().contains("non sostituisce")) p.add("avvertenza mancante o incompleta");
+        if (!avvertenza.toLowerCase(Locale.ROOT).contains("non sostituisce")) p.add("avvertenza mancante o incompleta");
         for (Fonte f : fonti.values()) {
             if (!f.url().startsWith("https://")) p.add("fonte " + f.id() + ": URL non https");
-            try { LocalDate.parse(f.data()); } catch (Exception e) { p.add("fonte " + f.id() + ": data non valida"); }
+            try { LocalDate.parse(f.data()); } catch (DateTimeParseException e) { p.add("fonte " + f.id() + ": data non valida"); }
             if (f.verifica().isBlank()) p.add("fonte " + f.id() + ": stato di verifica mancante");
         }
         for (Controllo c : controlli.values()) {

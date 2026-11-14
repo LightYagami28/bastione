@@ -73,7 +73,7 @@ public final class Prove {
             try {
                 Path f = tmp().resolve("x.dat");
                 Dati.scrivi(f, List.<String[]>of(new String[]{"a|b", "c\nd", "e"}));
-                var r = Dati.leggi(f);
+                var r = Dati.leggi(f, 3);
                 uguali(1, r.size(), "righe");
                 uguali("a/b", r.get(0)[0], "pipe");
                 uguali("c d", r.get(0)[1], "a capo");
@@ -224,7 +224,7 @@ public final class Prove {
                 uguali(1, Dati.leggiRighe(List.of("", "  ", "# c", "a|b")).size(), "solo la riga dati");
                 uguali(".bastione", Main.cartellaDefault(null), "default");
                 uguali("/x", Main.cartellaDefault("/x"), "da ambiente");
-                uguali(0, Dati.leggi(tmp().resolve("manca.dat")).size(), "file assente");
+                uguali(0, Dati.leggi(tmp().resolve("manca.dat"), 3).size(), "file assente");
             } catch (Exception e) { throw new RuntimeException(e); }
         });
         PROVE.put("cronometri: invio senza limite e residuo", () -> {
@@ -322,6 +322,36 @@ public final class Prove {
             var d = tmp();
             uguali(1, cli(d, Instant.now(), "rapporto", "--out", d.resolve("no/esiste/r.txt").toString()).codice(), "IOException -> 1");
         });
+        PROVE.put("cli: incidente stato con ID sconosciuto e un solo incidente", () -> {
+            var d = tmp();
+            var t0 = Instant.parse("2026-10-31T10:00:00Z");
+            cli(d, t0, "incidente", "apri", "--titolo", "uno", "--significativo", "si");
+            cli(d, t0, "incidente", "apri", "--titolo", "due", "--significativo", "si");
+            var r = cli(d, t0, "incidente", "stato", "I-009");
+            uguali(1, r.codice(), "ID sconosciuto -> 1");
+            verifica(r.err().contains("incidente sconosciuto: I-009"), r.err());
+            var u = cli(d, t0, "incidente", "stato", "I-002");
+            uguali(0, u.codice(), "ID noto -> 0");
+            verifica(u.out().contains("I-002 due") && !u.out().contains("I-001"), u.out());
+        });
+        PROVE.put("catalogo: righe speciali con campi mancanti", () -> {
+            lancia(() -> Catalogo.analizza(List.of("@avvertenza")), "riga di catalogo non valida: @avvertenza");
+            lancia(() -> Catalogo.analizza(List.of("@fonte|f1|T")), "riga di catalogo non valida: @fonte");
+        });
+        PROVE.put("dati: righe con numero di campi errato e nessun file temporaneo residuo", () -> io(() -> {
+            var d = tmp();
+            Files.writeString(d.resolve("asset.dat"), "A-001|solo|tre\n");
+            var r = cli(d, Instant.now(), "asset", "elenco");
+            uguali(1, r.codice(), "file corrotto -> 1");
+            verifica(r.err().contains("asset.dat: riga A-001 con 3 campi invece di 5"), r.err());
+            var e = tmp();
+            Dati.scrivi(e.resolve("x.dat"), List.<String[]>of(new String[]{"a"}));
+            try (var s = Files.list(e)) { uguali(List.of("x.dat"), s.map(p -> p.getFileName().toString()).toList(), "solo il file finale"); }
+            var bloccato = e.resolve("cartella.dat");
+            Files.createDirectories(bloccato.resolve("dentro"));
+            lancia2(() -> { Dati.scrivi(bloccato, List.<String[]>of(new String[]{"a"})); return null; }, "cartella.dat");
+            try (var s = Files.list(e)) { uguali(2L, s.count(), "il temporaneo e stato tolto dopo l'errore"); }
+        }));
     }
 
     public static void main(String[] args) {
