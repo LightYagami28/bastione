@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Se usi questo software, citalo come segue."
+type: software
+title: "Bastione"
+abstract: "Controllo della conformità NIS2, ACN, Cyber Resilience Act e NIST: catalogo dei controlli, registro di asset, rischi e incidenti con cronometri di notifica, rapporti in testo e HTML."
+version: 0.1.0
+date-released: "2026-10-31"
+authors:
+  - given-names: Alessandro
+    family-names: Maule
+    alias: Light
+repository-code: "https://github.com/LightYagami28/bastione"
+keywords:
+  - "NIS2"
+  - "conformità"
+  - "Cyber Resilience Act"
+  - "ACN"
