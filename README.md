@@ -80,3 +80,7 @@ rapporti sono un unico programma.
 ## Licenza
 
 Proprietaria, tutti i diritti riservati a Light (Alessandro Maule). Vedi `LICENSE`.
+
+## Documentazione
+
+[Indice documentazione](docs/README.md).
