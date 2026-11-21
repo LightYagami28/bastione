@@ -1,7 +1,7 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # Copyright (c) 2026 Alessandro Maule (Light). Tutti i diritti riservati.
 # Uso: ./build.sh [build|test]   (default: build e test). Richiede JDK 25 (javac, jar, java).
-set -eu
+set -Eeuo pipefail
 cd "$(dirname "$0")"
 rm -rf out
 mkdir -p out/classes out/test

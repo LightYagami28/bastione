@@ -233,7 +233,7 @@ public final class Prove {
             try {
                 lancia2(() -> Catalogo.carica("/non/esiste.dat"), "non trovato");
                 lancia(() -> Catalogo.analizza(List.of("X|a|b")), "riga di catalogo non valida");
-                var c = Catalogo.analizza(List.of("@avvertenza|manca", "@fonte|f1|T|http://x|ieri|",
+                var c = Catalogo.analizza(List.of("@avvertenza|manca", "@fonte|f1|T|ftp://x|ieri|",
                         "X1|f1|r|F|t||"));
                 var p = c.verifica();
                 verifica(p.stream().anyMatch(s -> s.contains("avvertenza mancante")), "avvertenza");
