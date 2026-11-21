@@ -1,8 +1,12 @@
 # Roadmap
 
-Stato: Bastione è alla versione 0.1.0 (primo nucleo funzionante). La fonte di dettaglio è la sezione «Roadmap» di [SPEC.md](SPEC.md), riletta e confrontata con il codice il 2026-11-16; questo file ne è la vista corta.
+Stato: Bastione è alla versione 0.1.0 (primo nucleo funzionante). La fonte di dettaglio è la sezione «Roadmap» di [SPEC.md](SPEC.md), riletta e confrontata con il codice il 2026-11-21; questo file ne è la vista corta.
 
 Le voci del catalogo con stato `NON VERIFICATO` sono lavoro di riscontro sulle fonti ufficiali, non codice (vedi SPEC.md, «Limiti noti»).
+
+## Completato
+
+- Scritture del registro protette da blocco su file (`Dati.Lock`, `dir/.lock`): la sequenza lettura-modifica-scrittura è atomica anche tra processi diversi. Chiuso il limite «nessun blocco tra processi» segnalato nel codice; coperto da test su `Prove`.
 
 ## Prossimi passi, in ordine di priorità
 
