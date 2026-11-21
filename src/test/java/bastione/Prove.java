@@ -80,6 +80,33 @@ public final class Prove {
                 verifica(!Files.readString(f).contains("\r"), "solo \\n");
             } catch (Exception e) { throw new RuntimeException(e); }
         });
+        PROVE.put("dati: blocco di scrittura e sequenza lettura-modifica-scrittura", () -> {
+            io(() -> {
+                Path dir = tmp();
+                try (Dati.Lock blocco = Dati.lock(dir)) {
+                    blocco.scrivi(dir.resolve("x.dat"), List.<String[]>of(new String[]{"uno"}));
+                    verifica(Files.exists(dir.resolve(".lock")), "file di blocco mancante");
+                    boolean sovrapposto = false;
+                    try (Dati.Lock altro = Dati.lock(dir)) {
+                        verifica(altro != null, "blocco secondo");
+                    } catch (java.nio.channels.OverlappingFileLockException e) {
+                        sovrapposto = true;
+                    }
+                    verifica(sovrapposto, "due blocchi nella stessa JVM non devono sovrapporsi");
+                }
+                try (Dati.Lock blocco = Dati.lock(dir)) {
+                    var righe = new ArrayList<>(Dati.leggi(dir.resolve("x.dat"), 1));
+                    righe.add(new String[]{"due"});
+                    blocco.scrivi(dir.resolve("x.dat"), righe);
+                }
+                uguali(2, Dati.leggi(dir.resolve("x.dat"), 1).size(), "righe dopo la scrittura bloccata");
+                Registro reg = new Registro(dir, Catalogo.carica());
+                reg.aggiungiAsset("Server", "server", "Light", "alta");
+                reg.aggiungiAsset("Router", "rete", "Light", "media");
+                uguali(2, reg.asset().size(), "asset registrati senza perdita");
+                uguali("A-002", reg.asset().get(1).id(), "idi progressivo");
+            });
+        });
         PROVE.put("catalogo: caricato, coerente, con avvertenza e verifiche", () -> {
             try {
                 var c = Catalogo.carica();
