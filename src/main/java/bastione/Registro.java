@@ -9,10 +9,14 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /** Registro di asset, rischi e incidenti: tre file dati nella cartella del registro. */
 final class Registro {
+    private static final Logger LOGGER = Logger.getLogger(Registro.class.getName());
     record Asset(String id, String nome, String tipo, String responsabile, String criticita) {}
 
     record Rischio(String id, String asset, String descrizione, int probabilita, int impatto,
@@ -31,9 +35,13 @@ final class Registro {
     private final Path dir;
     private final Catalogo catalogo;
 
-    Registro(Path dir, Catalogo catalogo) { this.dir = dir; this.catalogo = catalogo; }
+    Registro(Path dir, Catalogo catalogo) {
+        this.dir = Objects.requireNonNull(dir, "dir");
+        this.catalogo = Objects.requireNonNull(catalogo, "catalogo");
+    }
 
-    // shortcut: nessun blocco tra processi (due scritture simultanee possono perdersi), rivedere con piu utenti.
+    // Le scritture prendono il blocco su dir/.lock: la sequenza lettura-modifica-scrittura
+    // e' atomica anche tra due processi che usano lo stesso registro.
 
     // ---- asset
     List<Asset> asset() throws IOException {
@@ -45,11 +53,13 @@ final class Registro {
     Asset aggiungiAsset(String nome, String tipo, String responsabile, String criticita) throws IOException {
         if (nome.isBlank() || tipo.isBlank() || responsabile.isBlank()) throw new IllegalArgumentException("nome, tipo e responsabile sono obbligatori");
         if (!CRITICITA.contains(criticita)) throw new IllegalArgumentException("criticita: bassa, media o alta");
-        var l = asset();
-        var a = new Asset(prossimoId("A", l.size()), Dati.pulisci(nome), Dati.pulisci(tipo), Dati.pulisci(responsabile), criticita);
-        l.add(a);
-        Dati.scrivi(dir.resolve("asset.dat"), l.stream().map(x -> new String[]{x.id(), x.nome(), x.tipo(), x.responsabile(), x.criticita()}).toList());
-        return a;
+        try (Dati.Lock blocco = Dati.lock(dir)) {
+            var l = asset();
+            var a = new Asset(prossimoId("A", l.size()), Dati.pulisci(nome), Dati.pulisci(tipo), Dati.pulisci(responsabile), criticita);
+            l.add(a);
+            blocco.scrivi(dir.resolve("asset.dat"), l.stream().map(x -> new String[]{x.id(), x.nome(), x.tipo(), x.responsabile(), x.criticita()}).toList());
+            return a;
+        }
     }
 
     // ---- rischi
@@ -63,32 +73,36 @@ final class Registro {
     }
 
     Rischio aggiungiRischio(String asset, String descrizione, int p, int i, LocalDate scadenza, List<String> controlli) throws IOException {
-        if (asset().stream().noneMatch(a -> a.id().equals(asset))) throw new IllegalArgumentException("asset sconosciuto: " + asset);
         if (descrizione.isBlank()) throw new IllegalArgumentException("descrizione obbligatoria");
         if (p < 1 || p > 5 || i < 1 || i > 5) throw new IllegalArgumentException("probabilita e impatto devono essere da 1 a 5");
         for (String c : controlli)
             if (!catalogo.controlli.containsKey(c)) throw new IllegalArgumentException("controllo sconosciuto nel catalogo: " + c);
-        var l = rischi();
-        var r = new Rischio(prossimoId("R", l.size()), asset, Dati.pulisci(descrizione), p, i, "aperto", scadenza, controlli);
-        l.add(r);
-        salvaRischi(l);
-        return r;
+        try (Dati.Lock blocco = Dati.lock(dir)) {
+            if (asset().stream().noneMatch(a -> a.id().equals(asset))) throw new IllegalArgumentException("asset sconosciuto: " + asset);
+            var l = rischi();
+            var r = new Rischio(prossimoId("R", l.size()), asset, Dati.pulisci(descrizione), p, i, "aperto", scadenza, controlli);
+            l.add(r);
+            salvaRischi(blocco, l);
+            return r;
+        }
     }
 
     void impostaStatoRischio(String id, String stato) throws IOException {
         if (!STATI_RISCHIO.contains(stato)) throw new IllegalArgumentException("stato: " + String.join(", ", STATI_RISCHIO.stream().sorted().toList()));
-        var l = rischi();
-        boolean trovato = false;
-        for (int k = 0; k < l.size(); k++) {
-            var r = l.get(k);
-            if (r.id().equals(id)) { l.set(k, new Rischio(r.id(), r.asset(), r.descrizione(), r.probabilita(), r.impatto(), stato, r.scadenza(), r.controlli())); trovato = true; }
+        try (Dati.Lock blocco = Dati.lock(dir)) {
+            var l = rischi();
+            boolean trovato = false;
+            for (int k = 0; k < l.size(); k++) {
+                var r = l.get(k);
+                if (r.id().equals(id)) { l.set(k, new Rischio(r.id(), r.asset(), r.descrizione(), r.probabilita(), r.impatto(), stato, r.scadenza(), r.controlli())); trovato = true; }
+            }
+            if (!trovato) throw new IllegalArgumentException("rischio sconosciuto: " + id);
+            salvaRischi(blocco, l);
         }
-        if (!trovato) throw new IllegalArgumentException("rischio sconosciuto: " + id);
-        salvaRischi(l);
     }
 
-    private void salvaRischi(List<Rischio> l) throws IOException {
-        Dati.scrivi(dir.resolve("rischi.dat"), l.stream().map(r -> new String[]{r.id(), r.asset(), r.descrizione(),
+    private void salvaRischi(Dati.Lock blocco, List<Rischio> l) throws IOException {
+        blocco.scrivi(dir.resolve("rischi.dat"), l.stream().map(r -> new String[]{r.id(), r.asset(), r.descrizione(),
                 String.valueOf(r.probabilita()), String.valueOf(r.impatto()), r.stato(),
                 r.scadenza() == null ? "-" : r.scadenza().toString(), String.join(",", r.controlli())}).toList());
     }
@@ -104,45 +118,49 @@ final class Registro {
     Incidente apriIncidente(String titolo, Instant conosciuto, String significativo) throws IOException {
         if (titolo.isBlank()) throw new IllegalArgumentException("titolo obbligatorio");
         if (!SIGNIFICATIVO.contains(significativo)) throw new IllegalArgumentException("significativo: si, no o da-valutare");
-        var l = incidenti();
-        var i = new Incidente(prossimoId("I", l.size()), Dati.pulisci(titolo), conosciuto, significativo, null, null, null);
-        l.add(i);
-        salvaIncidenti(l);
-        return i;
+        try (Dati.Lock blocco = Dati.lock(dir)) {
+            var l = incidenti();
+            var i = new Incidente(prossimoId("I", l.size()), Dati.pulisci(titolo), conosciuto, significativo, null, null, null);
+            l.add(i);
+            salvaIncidenti(blocco, l);
+            return i;
+        }
     }
 
     /** Registra l'invio di una fase (pre, notifica, finale). Le fasi vanno in ordine e non si ripetono. */
     void registraInvio(String id, String fase, Instant quando) throws IOException {
-        var l = incidenti();
-        for (int k = 0; k < l.size(); k++) {
-            var i = l.get(k);
-            if (!i.id().equals(id)) continue;
-            if (quando.isBefore(i.conosciuto())) throw new IllegalArgumentException("l'invio non puo precedere la conoscenza dell'incidente");
-            Incidente n = switch (fase) {
-                case "pre" -> {
-                    if (i.pre() != null) throw new IllegalArgumentException("pre-notifica gia registrata");
-                    yield new Incidente(i.id(), i.titolo(), i.conosciuto(), i.significativo(), quando, i.notifica(), i.finale());
-                }
-                case "notifica" -> {
-                    if (i.notifica() != null) throw new IllegalArgumentException("notifica gia registrata");
-                    yield new Incidente(i.id(), i.titolo(), i.conosciuto(), i.significativo(), i.pre(), quando, i.finale());
-                }
-                case "finale" -> {
-                    if (i.notifica() == null) throw new IllegalArgumentException("la relazione finale segue la notifica: registra prima la notifica");
-                    if (i.finale() != null) throw new IllegalArgumentException("relazione finale gia registrata");
-                    yield new Incidente(i.id(), i.titolo(), i.conosciuto(), i.significativo(), i.pre(), i.notifica(), quando);
-                }
-                default -> throw new IllegalArgumentException("fase: pre, notifica o finale");
-            };
-            l.set(k, n);
-            salvaIncidenti(l);
-            return;
+        try (Dati.Lock blocco = Dati.lock(dir)) {
+            var l = incidenti();
+            for (int k = 0; k < l.size(); k++) {
+                var i = l.get(k);
+                if (!i.id().equals(id)) continue;
+                if (quando.isBefore(i.conosciuto())) throw new IllegalArgumentException("l'invio non puo precedere la conoscenza dell'incidente");
+                Incidente n = switch (fase) {
+                    case "pre" -> {
+                        if (i.pre() != null) throw new IllegalArgumentException("pre-notifica gia registrata");
+                        yield new Incidente(i.id(), i.titolo(), i.conosciuto(), i.significativo(), quando, i.notifica(), i.finale());
+                    }
+                    case "notifica" -> {
+                        if (i.notifica() != null) throw new IllegalArgumentException("notifica gia registrata");
+                        yield new Incidente(i.id(), i.titolo(), i.conosciuto(), i.significativo(), i.pre(), quando, i.finale());
+                    }
+                    case "finale" -> {
+                        if (i.notifica() == null) throw new IllegalArgumentException("la relazione finale segue la notifica: registra prima la notifica");
+                        if (i.finale() != null) throw new IllegalArgumentException("relazione finale gia registrata");
+                        yield new Incidente(i.id(), i.titolo(), i.conosciuto(), i.significativo(), i.pre(), i.notifica(), quando);
+                    }
+                    default -> throw new IllegalArgumentException("fase: pre, notifica o finale");
+                };
+                l.set(k, n);
+                salvaIncidenti(blocco, l);
+                return;
+            }
+            throw new IllegalArgumentException("incidente sconosciuto: " + id);
         }
-        throw new IllegalArgumentException("incidente sconosciuto: " + id);
     }
 
-    private void salvaIncidenti(List<Incidente> l) throws IOException {
-        Dati.scrivi(dir.resolve("incidenti.dat"), l.stream().map(i -> new String[]{i.id(), i.titolo(), i.conosciuto().toString(),
+    private void salvaIncidenti(Dati.Lock blocco, List<Incidente> l) throws IOException {
+        blocco.scrivi(dir.resolve("incidenti.dat"), l.stream().map(i -> new String[]{i.id(), i.titolo(), i.conosciuto().toString(),
                 i.significativo(), testo(i.pre()), testo(i.notifica()), testo(i.finale())}).toList());
     }
 
