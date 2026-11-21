@@ -13,8 +13,14 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public final class Main {
+    /** Logger del modulo, livello FINE per non alterare l'output del CLI. */
+    private static final Logger LOGGER = Logger.getLogger(Main.class.getName());
+
     private Main() {}
 
     static final String AIUTO = """
@@ -56,6 +62,7 @@ public final class Main {
             err.println("Errore: " + e.getMessage());
             return 1;
         } catch (Exception e) {
+            LOGGER.log(Level.FINE, "errore non gestito", e);
             err.println("Errore: " + e);
             return 1;
         }
