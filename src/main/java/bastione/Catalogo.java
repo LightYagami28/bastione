@@ -56,8 +56,12 @@ final class Catalogo {
             }
         }
         var cat = new Catalogo(avv);
-        fonti.forEach(f -> cat.fonti.put(f.id(), f));
-        ctl.forEach(c -> cat.controlli.put(c.id(), c));
+        for (Fonte f : fonti) {
+            if (cat.fonti.put(f.id(), f) != null) throw new IllegalArgumentException("fonte duplicata: " + f.id());
+        }
+        for (Controllo c : ctl) {
+            if (cat.controlli.put(c.id(), c) != null) throw new IllegalArgumentException("controllo duplicato: " + c.id());
+        }
         return cat;
     }
 
