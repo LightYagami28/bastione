@@ -11,12 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 /** Registro di asset, rischi e incidenti: tre file dati nella cartella del registro. */
 final class Registro {
-    private static final Logger LOGGER = Logger.getLogger(Registro.class.getName());
     record Asset(String id, String nome, String tipo, String responsabile, String criticita) {}
 
     record Rischio(String id, String asset, String descrizione, int probabilita, int impatto,
@@ -131,32 +128,35 @@ final class Registro {
     void registraInvio(String id, String fase, Instant quando) throws IOException {
         try (Dati.Lock blocco = Dati.lock(dir)) {
             var l = incidenti();
-            for (int k = 0; k < l.size(); k++) {
-                var i = l.get(k);
-                if (!i.id().equals(id)) continue;
-                if (quando.isBefore(i.conosciuto())) throw new IllegalArgumentException("l'invio non puo precedere la conoscenza dell'incidente");
-                Incidente n = switch (fase) {
-                    case "pre" -> {
-                        if (i.pre() != null) throw new IllegalArgumentException("pre-notifica gia registrata");
-                        yield new Incidente(i.id(), i.titolo(), i.conosciuto(), i.significativo(), quando, i.notifica(), i.finale());
-                    }
-                    case "notifica" -> {
-                        if (i.notifica() != null) throw new IllegalArgumentException("notifica gia registrata");
-                        yield new Incidente(i.id(), i.titolo(), i.conosciuto(), i.significativo(), i.pre(), quando, i.finale());
-                    }
-                    case "finale" -> {
-                        if (i.notifica() == null) throw new IllegalArgumentException("la relazione finale segue la notifica: registra prima la notifica");
-                        if (i.finale() != null) throw new IllegalArgumentException("relazione finale gia registrata");
-                        yield new Incidente(i.id(), i.titolo(), i.conosciuto(), i.significativo(), i.pre(), i.notifica(), quando);
-                    }
-                    default -> throw new IllegalArgumentException("fase: pre, notifica o finale");
-                };
-                l.set(k, n);
-                salvaIncidenti(blocco, l);
-                return;
-            }
-            throw new IllegalArgumentException("incidente sconosciuto: " + id);
+            int k = indiceIncidente(l, id);
+            var i = l.get(k);
+            if (quando.isBefore(i.conosciuto())) throw new IllegalArgumentException("l'invio non puo precedere la conoscenza dell'incidente");
+            Incidente n = switch (fase) {
+                case "pre" -> {
+                    if (i.pre() != null) throw new IllegalArgumentException("pre-notifica gia registrata");
+                    yield new Incidente(i.id(), i.titolo(), i.conosciuto(), i.significativo(), quando, i.notifica(), i.finale());
+                }
+                case "notifica" -> {
+                    if (i.notifica() != null) throw new IllegalArgumentException("notifica gia registrata");
+                    yield new Incidente(i.id(), i.titolo(), i.conosciuto(), i.significativo(), i.pre(), quando, i.finale());
+                }
+                case "finale" -> {
+                    if (i.notifica() == null) throw new IllegalArgumentException("la relazione finale segue la notifica: registra prima la notifica");
+                    if (i.finale() != null) throw new IllegalArgumentException("relazione finale gia registrata");
+                    yield new Incidente(i.id(), i.titolo(), i.conosciuto(), i.significativo(), i.pre(), i.notifica(), quando);
+                }
+                default -> throw new IllegalArgumentException("fase: pre, notifica o finale");
+            };
+            l.set(k, n);
+            salvaIncidenti(blocco, l);
         }
+    }
+
+    private static int indiceIncidente(List<Incidente> l, String id) {
+        for (int k = 0; k < l.size(); k++) {
+            if (l.get(k).id().equals(id)) return k;
+        }
+        throw new IllegalArgumentException("incidente sconosciuto: " + id);
     }
 
     private void salvaIncidenti(Dati.Lock blocco, List<Incidente> l) throws IOException {
