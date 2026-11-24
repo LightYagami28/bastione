@@ -126,6 +126,12 @@ public final class Prove {
             verifica(p.stream().anyMatch(s -> s.contains("fonte sconosciuta")), "fonte");
             verifica(p.stream().anyMatch(s -> s.contains("corrispondenza sconosciuta")), "corrispondenza");
             verifica(p.stream().anyMatch(s -> s.contains("deve iniziare con")), "verifica");
+            lancia(() -> Catalogo.analizza(List.of("@avvertenza|non sostituisce",
+                    "@fonte|f1|T|https://x|2026-10-31|VERIFICATO",
+                    "@fonte|f1|T2|https://y|2026-10-31|VERIFICATO")), "fonte duplicata");
+            lancia(() -> Catalogo.analizza(List.of("@avvertenza|non sostituisce",
+                    "@fonte|f1|T|https://x|2026-10-31|VERIFICATO",
+                    "X1|f1|r|F|t||VERIFICATO", "X1|f1|r|F|t2||VERIFICATO")), "controllo duplicato");
         });
         PROVE.put("cronometri: 24 h, 72 h e mese dopo la notifica", () -> {
             var i = inc("2026-10-31T10:00:00Z", null, null, null);
