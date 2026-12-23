@@ -11,7 +11,7 @@ Esegui javac (@('--release', '25', '-Xlint:all', '-Werror', '-d', 'out/classes')
 Copy-Item -Recurse -Force src/main/resources/* out/classes/
 [System.IO.File]::WriteAllText("$PWD/out/manifest.txt", "Main-Class: bastione.Main`n")
 Esegui jar @('--create', '--file', 'out/bastione.jar', '--manifest', 'out/manifest.txt', '-C', 'out/classes', '.')
-Write-Host 'Creato out/bastione.jar'
+Write-Output 'Creato out/bastione.jar'
 if ($Modo -ne 'build') {
     $test = (Get-ChildItem src/test/java -Recurse -Filter *.java).FullName
     Esegui javac (@('--release', '25', '-Xlint:all', '-Werror', '-cp', 'out/classes', '-d', 'out/test') + $test)
