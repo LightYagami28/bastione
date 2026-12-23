@@ -1,5 +1,5 @@
 # Bastione
-![License](https://img.shields.io/github/license/LightYagami28/bastione) ![Stars](https://img.shields.io/github/stars/LightYagami28/bastione)
+![License](https://img.shields.io/github/license/LightYagami28/bastione) ![Stars](https://img.shields.io/github/stars/LightYagami28/bastione) ![Versione](https://img.shields.io/badge/versione-0.1.0-blue)
 
 Sistema proprietario di **controllo della conformità** di Light: NIS2 (D.Lgs.
 138/2024, misure ACN), Cyber Resilience Act europeo e metodi NIST (SSDF, CSF).
@@ -77,6 +77,14 @@ rapporti sono un unico programma.
 
 ## Altri documenti
 [ROADMAP.md](ROADMAP.md), [FAQ.md](FAQ.md), [ARCHITECTURE.md](ARCHITECTURE.md), [TROUBLESHOOTING.md](TROUBLESHOOTING.md), [GLOSSARY.md](GLOSSARY.md), [docs/adr/](docs/adr/README.md), [SUPPORT.md](SUPPORT.md), [AUTHORS.md](AUTHORS.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Con `make` (vedi `Makefile`) si richiamano gli stessi script di build e test.
+
+## Contribuire
+
+Vedi [CONTRIBUTING.md](CONTRIBUTING.md) e il [codice di comportamento](CODE_OF_CONDUCT.md): branch dedicato, commit firmati GPG, build e test verdi prima della pull request.
+
+## Sicurezza
+
+Per una vulnerabilità non aprire una issue pubblica: segui [SECURITY.md](SECURITY.md).
 
 ## Licenza
 
