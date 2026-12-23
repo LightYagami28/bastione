@@ -1,5 +1,5 @@
 # Bastione
-![License](https://img.shields.io/github/license/LightYagami28/bastione) ![Stars](https://img.shields.io/github/stars/LightYagami28/bastione) ![Versione](https://img.shields.io/badge/versione-0.1.0-blue)
+![Linguaggio](https://img.shields.io/badge/Linguaggio-Java-b07219) ![Licenza](https://img.shields.io/badge/Licenza-Proprietaria-red) ![Versione](https://img.shields.io/badge/Versione-0.1.0-blue)
 
 Sistema proprietario di **controllo della conformità** di Light: NIS2 (D.Lgs.
 138/2024, misure ACN), Cyber Resilience Act europeo e metodi NIST (SSDF, CSF).
