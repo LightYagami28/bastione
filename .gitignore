@@ -1,3 +1,4 @@
 out/
 .bastione/
 *.tmp
+.codacy/generated/
